@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795326411106,
+  "lastUpdate": 1795933162769,
   "repoUrl": "https://github.com/ushironoko/octorus",
   "entries": {
     "octorus Benchmark": [
@@ -18625,6 +18625,250 @@ window.BENCHMARK_DATA = {
             "name": "diff_parsing/comment_positions/linear/1000000",
             "value": 1049181456,
             "range": "± 43842384",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "ushironoko",
+            "username": "ushironoko",
+            "email": "apple19940820@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "ef62b7db171e7fb072f41db10df741f71539f3e9",
+          "message": "chore: bump version to 0.7.5 (#289)\n\nCo-authored-by: Cursor Agent <cursoragent@cursor.com>\nCo-authored-by: ushironoko <ushironoko@users.noreply.github.com>",
+          "timestamp": "2026-11-25T01:13:36Z",
+          "url": "https://github.com/ushironoko/octorus/commit/ef62b7db171e7fb072f41db10df741f71539f3e9"
+        },
+        "date": 1795933162034,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "diff_parsing/classify_line/header",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/meta_diff",
+            "value": 3,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/meta_plus",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/meta_minus",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/added",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/removed",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/context",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/context_long",
+            "value": 4,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line_batch/100",
+            "value": 516,
+            "range": "± 4",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line_batch/500",
+            "value": 2582,
+            "range": "± 75",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line_batch/1000",
+            "value": 5192,
+            "range": "± 41",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/100/start/5",
+            "value": 2034,
+            "range": "± 43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/100/middle/50",
+            "value": 2368,
+            "range": "± 281",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/100/end/95",
+            "value": 2638,
+            "range": "± 27",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/500/start/5",
+            "value": 9394,
+            "range": "± 83",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/500/middle/250",
+            "value": 11065,
+            "range": "± 105",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/500/end/495",
+            "value": 12763,
+            "range": "± 154",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/1000/start/5",
+            "value": 20162,
+            "range": "± 134",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/1000/middle/500",
+            "value": 23515,
+            "range": "± 132",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/1000/end/995",
+            "value": 27309,
+            "range": "± 257",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info_complexity/simple",
+            "value": 20087,
+            "range": "± 150",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info_complexity/complex",
+            "value": 23610,
+            "range": "± 129",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/100/start/5",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/100/middle/50",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/100/end/95",
+            "value": 18,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/500/start/5",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/500/middle/250",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/500/end/495",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/1000/start/5",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/1000/middle/500",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/1000/end/995",
+            "value": 17,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/indexed/1000",
+            "value": 118814,
+            "range": "± 218",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/linear/1000",
+            "value": 1976857,
+            "range": "± 24877",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/indexed/100000",
+            "value": 14108582,
+            "range": "± 34446",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/linear/100000",
+            "value": 280868086,
+            "range": "± 680869",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/indexed/1000000",
+            "value": 123113513,
+            "range": "± 466111",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/linear/1000000",
+            "value": 1439221082,
+            "range": "± 3504391",
             "unit": "ns/iter"
           }
         ]
