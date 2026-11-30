@@ -43,7 +43,7 @@ tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.22", features = ["fmt", "env-filter"] }
 # Exact pin. 1.0.1's MSRV is 1.85, inside this crate's 1.95.
 # Replaces chrono, which RUSTSEC-2026-0543 marks unmaintained.
-jiff = "=1.0.1"
+jiff = "=1.0.3"
 thiserror = "2.0.18"
 smallvec = "1.15.0"
 lasso = "0.7.3"
