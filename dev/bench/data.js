@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795933162769,
+  "lastUpdate": 1796538595840,
   "repoUrl": "https://github.com/ushironoko/octorus",
   "entries": {
     "octorus Benchmark": [
@@ -18869,6 +18869,250 @@ window.BENCHMARK_DATA = {
             "name": "diff_parsing/comment_positions/linear/1000000",
             "value": 1439221082,
             "range": "± 3504391",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]",
+            "email": "49699333+dependabot[bot]@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "fe1ddb4e4e0b791662b7bfc9c771d2e371d7c048",
+          "message": "chore(deps): bump the cargo-minor-patch group across 1 directory with 4 updates (#294)\n\nBumps the cargo-minor-patch group with 4 updates in the / directory: [toml](https://github.com/toml-rs/toml), [anyhow](https://github.com/dtolnay/anyhow), [jiff](https://github.com/BurntSushi/jiff) and [cc](https://github.com/rust-lang/cc-rs).\n\n\nUpdates `toml` from 1.2.1+spec-1.1.0 to 1.2.3+spec-1.1.0\n- [Commits](https://github.com/toml-rs/toml/compare/toml-v1.2.1...toml-v1.2.3)\n\nUpdates `anyhow` from 1.0.104 to 1.0.105\n- [Release notes](https://github.com/dtolnay/anyhow/releases)\n- [Commits](https://github.com/dtolnay/anyhow/compare/1.0.104...1.0.105)\n\nUpdates `jiff` from 1.0.1 to 1.0.3\n- [Changelog](https://github.com/BurntSushi/jiff/blob/master/CHANGELOG.md)\n- [Commits](https://github.com/BurntSushi/jiff/compare/1.0.1...1.0.3)\n\nUpdates `cc` from 1.11.2 to 1.12.0\n- [Release notes](https://github.com/rust-lang/cc-rs/releases)\n- [Changelog](https://github.com/rust-lang/cc-rs/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/rust-lang/cc-rs/compare/cc-v1.11.2...cc-v1.12.0)\n\n---\nupdated-dependencies:\n- dependency-name: toml\n  dependency-version: 1.2.3+spec-1.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo-minor-patch\n- dependency-name: anyhow\n  dependency-version: 1.0.105\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo-minor-patch\n- dependency-name: jiff\n  dependency-version: 1.0.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n  dependency-group: cargo-minor-patch\n- dependency-name: cc\n  dependency-version: 1.12.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n  dependency-group: cargo-minor-patch\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-02T04:31:34Z",
+          "url": "https://github.com/ushironoko/octorus/commit/fe1ddb4e4e0b791662b7bfc9c771d2e371d7c048"
+        },
+        "date": 1796538595093,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "diff_parsing/classify_line/header",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/meta_diff",
+            "value": 1,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/meta_plus",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/meta_minus",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/added",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/removed",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/context",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line/context_long",
+            "value": 2,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line_batch/100",
+            "value": 258,
+            "range": "± 3",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line_batch/500",
+            "value": 1282,
+            "range": "± 5",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/classify_line_batch/1000",
+            "value": 2638,
+            "range": "± 9",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/100/start/5",
+            "value": 1518,
+            "range": "± 7",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/100/middle/50",
+            "value": 1747,
+            "range": "± 10",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/100/end/95",
+            "value": 1934,
+            "range": "± 11",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/500/start/5",
+            "value": 6834,
+            "range": "± 48",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/500/middle/250",
+            "value": 7973,
+            "range": "± 43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/500/end/495",
+            "value": 9039,
+            "range": "± 43",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/1000/start/5",
+            "value": 13546,
+            "range": "± 77",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/1000/middle/500",
+            "value": 15899,
+            "range": "± 189",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info/1000/end/995",
+            "value": 19856,
+            "range": "± 170",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info_complexity/simple",
+            "value": 15047,
+            "range": "± 138",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/get_line_info_complexity/complex",
+            "value": 15888,
+            "range": "± 138",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/100/start/5",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/100/middle/50",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/100/end/95",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/500/start/5",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/500/middle/250",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/500/end/495",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/1000/start/5",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/1000/middle/500",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/patch_lookup_line/1000/end/995",
+            "value": 11,
+            "range": "± 0",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/indexed/1000",
+            "value": 89025,
+            "range": "± 175",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/linear/1000",
+            "value": 2084766,
+            "range": "± 2357",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/indexed/100000",
+            "value": 11806490,
+            "range": "± 49759",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/linear/100000",
+            "value": 258170949,
+            "range": "± 269413",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/indexed/1000000",
+            "value": 111796148,
+            "range": "± 287742",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "diff_parsing/comment_positions/linear/1000000",
+            "value": 1359555319,
+            "range": "± 1401871",
             "unit": "ns/iter"
           }
         ]
