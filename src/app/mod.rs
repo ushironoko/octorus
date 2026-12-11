@@ -35,7 +35,7 @@ pub use types::{
     PendingPostConfirmation, PermissionInfo, PrListState, PrOpenSource, RefreshRequest,
     RepoSymbolSearchResult, RepositoryAvailability, ReviewAction, ShellCommandResult, ShellPhase,
     ShellState, SimulationPreview, SimulationResult, SpanVec, SymbolPopupState, SymbolSearchState,
-    SymbolSearchUpdate, TreeRow, UndoAction, WatcherHandle,
+    SymbolSearchUpdate, TallItemScroll, TreeRow, UndoAction, WatcherHandle,
 };
 // Internal-only types (not re-exported from crate::app)
 use types::MarkViewedResult;

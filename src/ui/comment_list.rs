@@ -1,7 +1,7 @@
 use super::chrome::{pane_block, PaneTitle};
 use super::common::{pending_comment_tag, render_rally_status_bar, wrap_text};
 use super::theme::{Attention, Theme, SELECTION_MARKER_WIDTH};
-use crate::app::{App, CommentTab};
+use crate::app::{App, CommentTab, TallItemScroll};
 use crate::github::comment::ReviewComment;
 use crate::ui::hit::{HitMap, HitTarget, ListKind, PaneKind, TabGroup};
 use ratatui::{
@@ -20,6 +20,68 @@ use std::collections::HashSet;
 /// `side` is the new file, matching GitHub.
 fn review_location(comment: &ReviewComment, show_line: bool) -> String {
     crate::app::format_review_location(comment, show_line)
+}
+
+/// Fit one list item into the pane.
+///
+/// ratatui's `List` draws nothing at all when the selected item is taller than
+/// the pane, so a long review body used to leave the pane blank. An item that
+/// does not fit is cut to the pane height instead. Its last row says what is
+/// hidden. The selected item shows the window recorded in `window`, so the page
+/// keys can scroll through it; any other tall item shows its top rows.
+fn fit_item_to_pane<'a>(
+    mut lines: Vec<Line<'a>>,
+    viewport_rows: usize,
+    item: usize,
+    window: Option<&mut TallItemScroll>,
+    theme: Theme,
+) -> Vec<Line<'a>> {
+    let total = lines.len();
+    if total <= viewport_rows {
+        if let Some(window) = window {
+            *window = TallItemScroll {
+                item,
+                ..TallItemScroll::default()
+            };
+        }
+        return lines;
+    }
+    if viewport_rows < 2 {
+        lines.truncate(viewport_rows);
+        return lines;
+    }
+
+    let page = viewport_rows - 1;
+    let max_offset = total - page;
+    match window {
+        Some(window) => {
+            let offset = if window.item == item {
+                window.offset.min(max_offset)
+            } else {
+                0
+            };
+            *window = TallItemScroll {
+                item,
+                offset,
+                max_offset,
+                page,
+            };
+            let mut shown: Vec<Line<'a>> = lines.drain(offset..offset + page).collect();
+            shown.push(Line::from(Span::styled(
+                format!("  ↕ rows {}-{} of {}", offset + 1, offset + page, total),
+                theme.muted.style(),
+            )));
+            shown
+        }
+        None => {
+            lines.truncate(page);
+            lines.push(Line::from(Span::styled(
+                format!("  … {} more rows", total - page),
+                theme.muted.style(),
+            )));
+            lines
+        }
+    }
 }
 
 fn register_comment_list_hits(
@@ -435,6 +497,7 @@ fn render_review_comments(frame: &mut Frame, app: &mut App, area: ratatui::layou
         },
         &mut app.cmt.thread_scroll_offset,
         Some(&mut app.hit_map),
+        Some(&mut app.cmt.list_item_scroll),
         theme,
         attention,
     );
@@ -464,20 +527,24 @@ pub(crate) fn render_review_thread_list_data(
         data,
         scroll_offset,
         None,
+        None,
         theme,
         attention,
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_review_thread_list_data_with_hits(
     frame: &mut Frame,
     area: Rect,
     data: ReviewThreadListData<'_>,
     scroll_offset: &mut usize,
     hit_map: Option<&mut HitMap>,
+    mut item_scroll: Option<&mut TallItemScroll>,
     theme: Theme,
     attention: Attention,
 ) {
+    let viewport_rows = Block::default().borders(Borders::ALL).inner(area).height as usize;
     let available_width = area.width.saturating_sub(2 + SELECTION_MARKER_WIDTH as u16) as usize;
     let body_width = available_width.saturating_sub(4);
     let total_items = data
@@ -535,7 +602,18 @@ fn render_review_thread_list_data_with_hits(
             }
             lines.push(Line::from(""));
 
-            Some(ListItem::new(lines))
+            let window = if i == data.selected {
+                item_scroll.as_deref_mut()
+            } else {
+                None
+            };
+            Some(ListItem::new(fit_item_to_pane(
+                lines,
+                viewport_rows,
+                i,
+                window,
+                theme,
+            )))
         })
         .collect();
     let item_heights: Vec<usize> = items.iter().map(ListItem::height).collect();
@@ -545,7 +623,6 @@ fn render_review_thread_list_data_with_hits(
         .with_selected(Some(data.selected));
 
     let block = attention.frame(theme);
-    let viewport_rows = block.inner(area).height as usize;
     let list = attention.rows(theme).apply(List::new(items).block(block));
     frame.render_stateful_widget(list, area, &mut list_state);
 
@@ -620,6 +697,7 @@ fn render_expanded_thread(
         outdated_ids,
         hidden_line_ids,
         Some(&mut app.hit_map),
+        Some(&mut app.cmt.expanded_item_scroll),
         theme,
         attention,
     );
@@ -650,6 +728,7 @@ pub(crate) fn render_review_thread_data(
         outdated_ids,
         hidden_line_ids,
         None,
+        None,
         theme,
         attention,
     );
@@ -667,9 +746,11 @@ fn render_review_thread_data_with_hits(
     outdated_ids: &HashSet<u64>,
     hidden_line_ids: &HashSet<u64>,
     hit_map: Option<&mut HitMap>,
+    mut item_scroll: Option<&mut TallItemScroll>,
     theme: Theme,
     attention: Attention,
 ) {
+    let viewport_rows = Block::default().borders(Borders::ALL).inner(area).height as usize;
     let available_width = area.width.saturating_sub(2 + SELECTION_MARKER_WIDTH as u16) as usize;
     let body_width = available_width.saturating_sub(6);
 
@@ -731,7 +812,12 @@ fn render_review_thread_data_with_hits(
             }
             lines.push(Line::from(""));
 
-            ListItem::new(lines)
+            let window = if i == selected {
+                item_scroll.as_deref_mut()
+            } else {
+                None
+            };
+            ListItem::new(fit_item_to_pane(lines, viewport_rows, i, window, theme))
         })
         .collect();
     let item_heights: Vec<usize> = items.iter().map(ListItem::height).collect();
@@ -753,7 +839,6 @@ fn render_review_thread_data_with_hits(
         },
         attention,
     );
-    let viewport_rows = block.inner(area).height as usize;
     let list = attention.rows(theme).apply(List::new(items).block(block));
     frame.render_stateful_widget(list, area, &mut list_state);
 
@@ -846,7 +931,7 @@ fn render_discussion_comments(frame: &mut Frame, app: &mut App, area: ratatui::l
     );
 }
 
-fn render_discussion_detail(frame: &mut Frame, app: &App) {
+fn render_discussion_detail(frame: &mut Frame, app: &mut App) {
     let Some(ref comments) = app.cmt.discussion_comments else {
         return;
     };
@@ -892,27 +977,30 @@ fn render_discussion_detail(frame: &mut Frame, app: &App) {
     );
     frame.render_widget(header, chunks[0]);
 
+    // Scroll by wrapped row: the position is a row of the wrapped body, and it
+    // stops at the last row that still fills the pane.
     let content_height = chunks[1].height.saturating_sub(2) as usize;
+    let content_width = chunks[1].width.saturating_sub(2);
     let body_lines: Vec<Line> = comment
         .body
         .lines()
-        .skip(app.cmt.discussion_comment_detail_scroll)
-        .take(content_height)
         .map(|line| Line::from(line.to_string()))
         .collect();
+    let body = Paragraph::new(body_lines).wrap(Wrap { trim: false });
+    let total_rows = body.line_count(content_width.max(1));
+    let max_scroll = total_rows.saturating_sub(content_height);
+    let scroll = app.cmt.discussion_comment_detail_scroll.min(max_scroll);
+    app.cmt.discussion_comment_detail_scroll = scroll;
+    app.cmt.discussion_comment_detail_max_scroll = Some(max_scroll);
 
-    let total_lines = comment.body.lines().count();
-    let scroll_info = if total_lines > content_height {
-        format!(
-            " ({}/{})",
-            app.cmt.discussion_comment_detail_scroll + 1,
-            total_lines.saturating_sub(content_height) + 1
-        )
+    let scroll_info = if total_rows > content_height {
+        format!(" ({}/{})", scroll + 1, max_scroll + 1)
     } else {
         String::new()
     };
 
-    let content = Paragraph::new(body_lines)
+    let content = body
+        .scroll((u16::try_from(scroll).unwrap_or(u16::MAX), 0))
         .block(
             Block::default()
                 .borders(Borders::ALL)
@@ -1878,5 +1966,272 @@ mod tests {
             "{text}"
         );
         assert_eq!(text.matches("pending review").count(), 2, "{text}");
+    }
+
+    fn text_of(app: &mut App) -> String {
+        render_full(app)
+    }
+
+    fn ctrl(c: char) -> crossterm::event::KeyEvent {
+        crossterm::event::KeyEvent::new(
+            crossterm::event::KeyCode::Char(c),
+            crossterm::event::KeyModifiers::CONTROL,
+        )
+    }
+
+    fn plain(c: char) -> crossterm::event::KeyEvent {
+        crossterm::event::KeyEvent::new(
+            crossterm::event::KeyCode::Char(c),
+            crossterm::event::KeyModifiers::NONE,
+        )
+    }
+
+    /// The Copilot overview case (#295): the selected review body is taller
+    /// than the pane. The pane used to be blank; now it shows the top of the
+    /// body and says how much more there is.
+    #[test]
+    fn a_review_body_taller_than_the_pane_shows_its_top_rows() {
+        let mut app = review_threads_app(vec![tall_thread(100, 60)]);
+
+        let text = text_of(&mut app);
+
+        assert!(text.contains("@alice"), "{text}");
+        assert!(text.contains("line 1"), "{text}");
+        assert!(text.contains("line 14"), "{text}");
+        assert!(!text.contains("line 15"), "{text}");
+        assert!(text.contains("↕ rows 1-15 of 62"), "{text}");
+    }
+
+    #[test]
+    fn the_page_keys_scroll_a_tall_review_body_to_its_last_row() {
+        let mut app = review_threads_app(vec![tall_thread(100, 60)]);
+        text_of(&mut app);
+
+        // Half a page (7 rows) per press; the last window starts at row 48.
+        let mut seen = Vec::new();
+        while app.review_scroll_tall_item(true, false) {
+            seen.push(app.cmt.list_item_scroll.offset);
+            let text = text_of(&mut app);
+            assert!(!text.is_empty());
+        }
+        assert_eq!(seen, vec![7, 14, 21, 28, 35, 42, 47]);
+
+        let text = text_of(&mut app);
+        assert!(text.contains("line 60"), "{text}");
+        assert!(text.contains("↕ rows 48-62 of 62"), "{text}");
+
+        // And back up to the top.
+        while app.review_scroll_tall_item(false, true) {
+            text_of(&mut app);
+        }
+        let text = text_of(&mut app);
+        assert!(text.contains("↕ rows 1-15 of 62"), "{text}");
+        assert!(text.contains("line 1"), "{text}");
+    }
+
+    /// Reaching the end of the tall item hands the page keys back to the list:
+    /// the next press moves the selection by a page, as it always did.
+    #[test]
+    fn at_the_end_of_a_tall_body_the_page_keys_move_the_selection_as_before() {
+        let mut app = review_threads_app(vec![tall_thread(100, 60), tall_thread(101, 2)]);
+        app.set_local_mode(true);
+        text_of(&mut app);
+
+        for _ in 0..7 {
+            app.handle_local_comment_list_key(ctrl('d'), 16).unwrap();
+            text_of(&mut app);
+        }
+        assert_eq!(app.cmt.selected_thread, 0);
+        assert!(text_of(&mut app).contains("line 60"));
+
+        app.handle_local_comment_list_key(ctrl('d'), 16).unwrap();
+        assert_eq!(app.cmt.selected_thread, 1);
+        let text = text_of(&mut app);
+        assert!(text.contains("line 2"), "{text}");
+        assert!(!text.contains("↕"), "{text}");
+
+        // Ctrl+u at the top of the short item moves back, then the tall item
+        // opens at its top again.
+        app.handle_local_comment_list_key(ctrl('u'), 16).unwrap();
+        assert_eq!(app.cmt.selected_thread, 0);
+        assert!(text_of(&mut app).contains("↕ rows 1-15 of 62"));
+    }
+
+    /// j/k keep moving item to item, also over a tall one: nothing that moved
+    /// the selection before stops moving it.
+    #[test]
+    fn j_and_k_still_step_over_a_tall_review_body() {
+        let mut app = review_threads_app(vec![
+            tall_thread(100, 2),
+            tall_thread(101, 60),
+            tall_thread(102, 2),
+        ]);
+        app.set_local_mode(true);
+        text_of(&mut app);
+
+        app.handle_local_comment_list_key(plain('j'), 16).unwrap();
+        assert_eq!(app.cmt.selected_thread, 1);
+        text_of(&mut app);
+        app.handle_local_comment_list_key(plain('j'), 16).unwrap();
+        assert_eq!(app.cmt.selected_thread, 2);
+        app.handle_local_comment_list_key(plain('k'), 16).unwrap();
+        app.handle_local_comment_list_key(plain('k'), 16).unwrap();
+        assert_eq!(app.cmt.selected_thread, 0);
+    }
+
+    /// Items that fit draw exactly as before: no window marker, no cut.
+    #[test]
+    fn items_that_fit_the_pane_draw_without_a_window_marker() {
+        // Header + 14 body rows + the blank row = 16 = the pane height.
+        let mut app = review_threads_app(vec![tall_thread(100, 14)]);
+
+        let text = text_of(&mut app);
+
+        assert!(text.contains("line 14"), "{text}");
+        assert!(!text.contains("↕"), "{text}");
+        assert!(!text.contains("more rows"), "{text}");
+        assert!(!app.review_scroll_tall_item(true, false));
+        assert_eq!(app.cmt.list_item_scroll.max_offset, 0);
+    }
+
+    #[test]
+    fn a_tall_item_that_is_not_selected_is_cut_to_the_pane_with_a_marker() {
+        let lines = vec![
+            Line::from("header"),
+            Line::from("a"),
+            Line::from("b"),
+            Line::from("c"),
+            Line::from("d"),
+            Line::from("e"),
+        ];
+        let theme = crate::ui::test_buffer::no_color_theme();
+
+        let fitted = fit_item_to_pane(lines.clone(), 4, 1, None, theme);
+        let text: Vec<String> = fitted.iter().map(ToString::to_string).collect();
+        assert_eq!(text, vec!["header", "a", "b", "  … 3 more rows"]);
+
+        let fits = fit_item_to_pane(lines.clone(), 6, 1, None, theme);
+        assert_eq!(fits, lines);
+
+        let mut window = TallItemScroll::default();
+        let selected = fit_item_to_pane(lines, 4, 1, Some(&mut window), theme);
+        assert_eq!(selected.len(), 4);
+        assert_eq!(
+            window,
+            TallItemScroll {
+                item: 1,
+                offset: 0,
+                max_offset: 3,
+                page: 3
+            }
+        );
+    }
+
+    #[test]
+    fn a_tall_comment_inside_an_expanded_thread_scrolls_and_the_reply_stays_reachable() {
+        let mut root = tall_thread(100, 60);
+        root.body = (1..=60)
+            .map(|line| format!("root {line}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let mut reply = thread_comment(
+            101,
+            "bob",
+            "2026-11-11T00:00:00Z",
+            Some(100),
+            CommentPublication::Published,
+        );
+        reply.body = "the reply".to_string();
+        let mut app = review_threads_app(vec![root, reply]);
+        app.cmt.expanded_thread = Some(0);
+        app.cmt.expanded_selected = 0;
+
+        let text = text_of(&mut app);
+        assert!(text.contains("root 1"), "{text}");
+        assert!(text.contains("↕ rows 1-15 of 62"), "{text}");
+
+        while app.review_scroll_tall_item(true, true) {
+            text_of(&mut app);
+        }
+        let text = text_of(&mut app);
+        assert!(text.contains("root 60"), "{text}");
+
+        // j still moves to the reply, which then draws in full.
+        app.review_nav_down(1);
+        let text = text_of(&mut app);
+        assert!(text.contains("the reply"), "{text}");
+        assert!(!text.contains("↕"), "{text}");
+    }
+
+    fn long_line_comment(lines: usize) -> DiscussionComment {
+        let long = "word ".repeat(30);
+        let mut body: Vec<String> = (1..=lines).map(|i| format!("{i} {long}")).collect();
+        body.push("TAIL-MARKER".to_string());
+        DiscussionComment {
+            id: 7,
+            body: body.join("\n"),
+            user: User {
+                login: "bot".to_string(),
+            },
+            created_at: "2026-12-01T00:00:00Z".to_string(),
+        }
+    }
+
+    fn discussion_detail_app(comment: DiscussionComment) -> App {
+        let mut app = App::new_for_test();
+        app.state = crate::app::AppState::CommentList;
+        app.cmt.comment_tab = CommentTab::Discussion;
+        app.cmt.discussion_comments = Some(vec![comment]);
+        app.cmt.discussion_comment_detail_mode = true;
+        app
+    }
+
+    /// Scrolling a long, wrapped body stops at the last row, and that row is
+    /// on screen (it used to scroll by logical line, past the end).
+    #[test]
+    fn discussion_detail_scrolls_by_wrapped_row_and_stops_at_the_last_row() {
+        let mut app = discussion_detail_app(long_line_comment(40));
+        let first = text_of(&mut app);
+        assert!(first.contains("1 word word"), "{first}");
+        assert!(!first.contains("TAIL-MARKER"), "{first}");
+
+        // One j moves one wrapped row, not one logical line: line 1 wraps to
+        // two rows at this width, so its second row is now on top.
+        app.handle_discussion_detail_input(plain('j'), 16).unwrap();
+        let one = text_of(&mut app);
+        assert_eq!(app.cmt.discussion_comment_detail_scroll, 1);
+        assert!(!one.contains("┃1 word"), "{one}");
+        assert!(one.contains("2 word word"), "{one}");
+
+        // Far past the end: the scroll stops where the last row is visible.
+        for _ in 0..500 {
+            app.handle_discussion_detail_input(plain('j'), 16).unwrap();
+        }
+        let end = text_of(&mut app);
+        let max = app.cmt.discussion_comment_detail_max_scroll.unwrap();
+        assert_eq!(app.cmt.discussion_comment_detail_scroll, max);
+        assert!(end.contains("TAIL-MARKER"), "{end}");
+        assert!(end.contains(&format!("({}/{})", max + 1, max + 1)), "{end}");
+
+        // One k from the end moves up one row right away (no hidden overshoot).
+        app.handle_discussion_detail_input(plain('k'), 16).unwrap();
+        assert_eq!(app.cmt.discussion_comment_detail_scroll, max - 1);
+    }
+
+    #[test]
+    fn a_short_discussion_body_has_no_scroll_marker_and_does_not_scroll() {
+        let mut comment = long_line_comment(0);
+        comment.body = "short body\nsecond line".to_string();
+        let mut app = discussion_detail_app(comment);
+
+        let text = text_of(&mut app);
+        assert!(text.contains("short body"), "{text}");
+        assert!(text.contains("second line"), "{text}");
+        assert!(text.contains("Content"), "{text}");
+        assert!(!text.contains("Content ("), "{text}");
+
+        app.handle_discussion_detail_input(plain('j'), 16).unwrap();
+        text_of(&mut app);
+        assert_eq!(app.cmt.discussion_comment_detail_scroll, 0);
     }
 }
