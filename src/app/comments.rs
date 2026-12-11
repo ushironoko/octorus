@@ -712,6 +712,7 @@ impl App {
         }
         self.cmt.discussion_comment_detail_mode = false;
         self.cmt.discussion_comment_detail_scroll = 0;
+        self.cmt.discussion_comment_detail_max_scroll = None;
 
         // Load review comments
         self.load_review_comments();
@@ -1082,8 +1083,13 @@ impl App {
             || Self::is_shift_char_shortcut(&key, 'j')
         {
             let step = visible_lines.max(1);
+            let full_page = Self::is_shift_char_shortcut(&key, 'j');
             match self.cmt.comment_tab {
-                CommentTab::Review => self.review_nav_down(step),
+                CommentTab::Review => {
+                    if !self.review_scroll_tall_item(true, full_page) {
+                        self.review_nav_down(step);
+                    }
+                }
                 CommentTab::Discussion => {
                     if let Some(ref comments) = self.cmt.discussion_comments {
                         if !comments.is_empty() {
@@ -1098,8 +1104,13 @@ impl App {
             || Self::is_shift_char_shortcut(&key, 'k')
         {
             let step = visible_lines.max(1);
+            let full_page = Self::is_shift_char_shortcut(&key, 'k');
             match self.cmt.comment_tab {
-                CommentTab::Review => self.review_nav_up(step),
+                CommentTab::Review => {
+                    if !self.review_scroll_tall_item(false, full_page) {
+                        self.review_nav_up(step);
+                    }
+                }
                 CommentTab::Discussion => {
                     self.cmt.selected_discussion_comment =
                         self.cmt.selected_discussion_comment.saturating_sub(step);
@@ -1138,6 +1149,7 @@ impl App {
         {
             self.cmt.discussion_comment_detail_mode = true;
             self.cmt.discussion_comment_detail_scroll = 0;
+            self.cmt.discussion_comment_detail_max_scroll = None;
         }
     }
 
@@ -1231,11 +1243,15 @@ impl App {
         } else if self.matches_single_key(&key, &kb.page_down)
             || Self::is_shift_char_shortcut(&key, 'j')
         {
-            self.review_nav_down(visible_lines.max(1));
+            if !self.review_scroll_tall_item(true, Self::is_shift_char_shortcut(&key, 'j')) {
+                self.review_nav_down(visible_lines.max(1));
+            }
         } else if self.matches_single_key(&key, &kb.page_up)
             || Self::is_shift_char_shortcut(&key, 'k')
         {
-            self.review_nav_up(visible_lines.max(1));
+            if !self.review_scroll_tall_item(false, Self::is_shift_char_shortcut(&key, 'k')) {
+                self.review_nav_up(visible_lines.max(1));
+            }
         } else if self.matches_single_key(&key, &kb.jump_to_last) {
             self.review_jump_to_last();
         } else if self.matches_single_key(&key, &kb.open_panel) {
@@ -1303,6 +1319,25 @@ impl App {
         }
     }
 
+    /// Page keys on a review item taller than the pane scroll inside it first.
+    /// Once the item is at its end (or its top, going up) they fall back to
+    /// moving the selection by a page, exactly as for an item that fits.
+    pub(crate) fn review_scroll_tall_item(&mut self, down: bool, full_page: bool) -> bool {
+        if self
+            .cmt
+            .expanded_thread
+            .is_some_and(|i| i < self.cmt.review_threads.len())
+        {
+            let selected = self.cmt.expanded_selected;
+            self.cmt
+                .expanded_item_scroll
+                .scroll(selected, down, full_page)
+        } else {
+            let selected = self.cmt.selected_thread;
+            self.cmt.list_item_scroll.scroll(selected, down, full_page)
+        }
+    }
+
     pub(crate) fn review_nav_down(&mut self, step: usize) {
         if let Some(thread_idx) = self
             .cmt
@@ -1361,7 +1396,10 @@ impl App {
         {
             self.cmt.discussion_comment_detail_mode = false;
             self.cmt.discussion_comment_detail_scroll = 0;
-        } else if self.matches_single_key(&key, &kb.move_down) {
+            self.cmt.discussion_comment_detail_max_scroll = None;
+            return Ok(());
+        }
+        if self.matches_single_key(&key, &kb.move_down) {
             self.cmt.discussion_comment_detail_scroll =
                 self.cmt.discussion_comment_detail_scroll.saturating_add(1);
         } else if self.matches_single_key(&key, &kb.move_up) {
@@ -1387,6 +1425,12 @@ impl App {
                 .cmt
                 .discussion_comment_detail_scroll
                 .saturating_sub(visible_lines / 2);
+        }
+        // The last draw knows how far the wrapped body goes; stop there so the
+        // next scroll-up starts from the end instead of from empty space.
+        if let Some(max) = self.cmt.discussion_comment_detail_max_scroll {
+            self.cmt.discussion_comment_detail_scroll =
+                self.cmt.discussion_comment_detail_scroll.min(max);
         }
         Ok(())
     }

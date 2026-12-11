@@ -1348,6 +1348,46 @@ pub struct ReviewCommentsFetch {
     pub pending_drafts: PendingDrafts,
 }
 
+/// Row window into the selected comment when that comment is taller than the
+/// list pane. The renderer records the geometry each frame; the page keys read
+/// it to scroll inside the comment before they move the selection.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct TallItemScroll {
+    /// Index of the list item this window belongs to.
+    pub item: usize,
+    /// First visible row of that item.
+    pub offset: usize,
+    /// Largest `offset` that still fills the window; 0 when the item fits.
+    pub max_offset: usize,
+    /// Rows of the item shown at once.
+    pub page: usize,
+}
+
+impl TallItemScroll {
+    /// Scroll inside the selected item. Returns `false` when there is nothing
+    /// left to scroll in that direction, so the caller keeps its old behavior
+    /// (move the selection).
+    pub(crate) fn scroll(&mut self, selected: usize, down: bool, full_page: bool) -> bool {
+        if self.item != selected || self.page == 0 {
+            return false;
+        }
+        let step = if full_page {
+            self.page
+        } else {
+            (self.page / 2).max(1)
+        };
+        if down && self.offset < self.max_offset {
+            self.offset = (self.offset + step).min(self.max_offset);
+            true
+        } else if !down && self.offset > 0 {
+            self.offset = self.offset.saturating_sub(step);
+            true
+        } else {
+            false
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct CommentState {
     pub review_comments: Option<Vec<crate::github::comment::ReviewComment>>,
@@ -1365,6 +1405,10 @@ pub struct CommentState {
     pub thread_scroll_offset: usize,
     pub selected_comment: usize,
     pub comment_list_scroll_offset: usize,
+    /// Row window of the selected thread in the collapsed review list.
+    pub list_item_scroll: TallItemScroll,
+    /// Row window of the selected comment in an expanded thread.
+    pub expanded_item_scroll: TallItemScroll,
     pub comments_loading: bool,
     pub file_comment_positions: Vec<CommentPosition>,
     pub file_comment_lines: std::collections::HashSet<usize>,
@@ -1379,6 +1423,9 @@ pub struct CommentState {
     pub discussion_comments_loading: bool,
     pub discussion_comment_detail_mode: bool,
     pub discussion_comment_detail_scroll: usize,
+    /// Largest scroll that still fills the detail pane, as of the last render.
+    /// `None` until the opened comment has been drawn.
+    pub discussion_comment_detail_max_scroll: Option<usize>,
     pub(crate) comment_receiver: super::PrReceiver<Result<ReviewCommentsFetch, String>>,
     pub(crate) discussion_comment_receiver:
         super::PrReceiver<Result<Vec<crate::github::comment::DiscussionComment>, String>>,
